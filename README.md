@@ -1,137 +1,211 @@
+
 # Reusable Launch Vehicle GNC & Monte Carlo Simulation
-
-A two-dimensional, physics-based Python simulation of a reusable launch vehicle through launch, orbital flight, deorbit, and powered descent. The project combines Keplerian orbit prediction, custom guidance and control logic, and Monte Carlo testing to evaluate performance under variations in initial conditions and simulated sensor measurements.
-
-Reported result: In a batch of 100 Monte Carlo trials, all 100 satisfied the programmed terminal-state checks for vertical velocity, horizontal velocity, and remaining propellant. This is a result under the modeled conditions, not a claim of validated physical touchdown reliability.
 
 ## Project Overview
 
-The simulation models a nominal 3,500 kg launch vehicle with two-dimensional motion, variable gravity, atmospheric drag, thrust-vector direction, and propellant consumption. It advances the vehicle state with forward-Euler integration and evaluates guidance and control decisions at 10 Hz.
+This independent project explores guidance, navigation, and control (GNC) principles through a two-dimensional, physics-based Python simulation of a reusable launch vehicle.
 
-The simulated mission consists of:
-1. Launch and ascent: Apply full throttle during the launch burn.
-2. Orbital flight: Estimate orbital properties using Keplerian relationships, including orbital energy and predicted apoapsis.
-3. Deorbit: Use orbital-state prediction and apoapsis targeting in the logic for triggering the deorbit burn, with full throttle during the active burn.
-4. Powered descent: Adjust thrust direction for lateral-velocity correction and throttle for vertical descent control using simulated velocity measurements.
+The simulation models ascent, orbital flight, deorbit, and powered descent by integrating spacecraft dynamics, Keplerian orbital predictions, phase-dependent guidance and control logic, and stochastic performance evaluation.
 
-The descent controller uses rule-based guidance and proportional vertical-velocity feedback; it is not a full PID or PD controller.
+In a recorded batch of 100 Monte Carlo trials, all trials satisfied the programmed terminal-state velocity and remaining-propellant criteria.
 
-## Monte Carlo Test Setup
-The test pipeline runs 100 simulated flights with variations in:
-* Initial horizontal velocity: Randomized between trials.
-* Initial vehicle mass: Small randomized perturbations around the nominal mass.
-* Vertical-velocity measurements: Gaussian noise added to the measurements used by the powered-descent controller.
+## Key Contributions
 
-These tests examine sensitivity to the selected initial-condition and sensor-noise assumptions. Time-varying wind shear is not explicitly randomized in this version.
+- Developed a two-dimensional flight dynamics model incorporating altitude-dependent gravity, atmospheric drag, thrust, and propellant consumption.
+- Implemented phase-dependent guidance and control logic operating at 10 Hz.
+- Developed apoapsis-based ascent guidance, orbital insertion logic, and periapsis-based deorbit control.
+- Implemented thrust-direction control and proportional vertical-velocity feedback during powered descent.
+- Developed a Monte Carlo testing pipeline incorporating randomized initial conditions and simulated sensor noise.
+- Visualized flight trajectories, engine activity, remaining-propellant distributions, and terminal-condition pass rates.
+
+## Simulation Architecture
+
+### 1. Ascent
+
+The ascent guidance logic estimates the predicted apoapsis using the vehicle's instantaneous position and velocity.
+
+The commanded thrust direction transitions from vertical toward horizontal as vehicle speed increases, supporting ascent toward the target orbital altitude.
+
+### 2. Orbital Insertion and Flight
+
+Keplerian orbital calculations are used to estimate orbital energy, semi-major axis, eccentricity, apoapsis, and periapsis.
+
+The orbital insertion logic compares horizontal velocity against the calculated circular orbital velocity.
+
+### 3. Deorbit
+
+A retrograde burn is initiated after a predefined mission elapsed time.
+
+The burn is terminated when the predicted periapsis altitude reaches or falls below the specified threshold, allowing the vehicle to descend toward Earth.
+
+### 4. Powered Descent
+
+The descent controller uses rule-based thrust-direction control to reduce horizontal velocity and proportional feedback to regulate vertical velocity.
+
+The target vertical velocity varies with altitude, approaching -2 m/s near ground level.
+
+The controller incorporates estimated hover throttle and simulated vertical-velocity measurement noise.
+
+## Technical Specifications
+
+| Parameter | Implementation |
+|---|---|
+| Programming Language | Python |
+| Libraries | NumPy, Matplotlib |
+| Motion Model | Two-dimensional translational dynamics |
+| Gravity Model | Altitude-dependent inverse-square gravity |
+| Atmospheric Model | Exponential atmospheric density |
+| Aerodynamic Model | Quadratic velocity-dependent drag |
+| Numerical Integration | Forward Euler |
+| Integration Timestep | 0.1 s |
+| Control Frequency | 10 Hz |
+| Nominal Initial Mass | 3,500 kg |
+| Dry Mass | 100 kg |
+| Maximum Thrust | 60,000 N |
+| Specific Impulse | 400 s |
+| Target Orbital Altitude | 300 km |
+| Deorbit Periapsis Threshold | 40 km |
+| Monte Carlo Trials | 100 |
+
+## Monte Carlo Testing
+
+The simulation evaluates performance under randomized initial conditions and simulated measurement noise.
+
+Gaussian perturbations are applied to the following parameters:
+
+| Variable | Mean Perturbation | Standard Deviation |
+|---|---:|---:|
+| Initial Horizontal Velocity | 0 m/s | 5 m/s |
+| Initial Vehicle Mass | 0 kg | 20 kg |
+| Vertical-Velocity Measurement | 0 m/s | 0.5 m/s |
+
+The initial horizontal-velocity perturbation represents uncertainty in the vehicle's initial conditions rather than a continuous atmospheric wind model.
 
 ### Programmed Terminal-State Criteria
-A trial is counted as successful by the program when its final state meets all three conditions:
-| Check | Criterion |
-| --- | --- |
-| Vertical velocity | $v_y > -5\ \mathrm{m/s}$ |
-| Horizontal velocity | $\lvert v_x\rvert < 2\ \mathrm{m/s}$ |
-| Propellant remaining | Final vehicle mass exceeds the dry mass |
 
-Test outcome: 100/100 trials (100%) passed these checks.
+A trial is classified as passing when its final state satisfies all three conditions:
 
-Important limitation: The current checks do not independently require an explicitly detected ground-contact event. Accordingly, the result should be interpreted as a terminal-condition pass rate in the simulation, rather than proof that every run produced a safe physical touchdown.
+| Parameter | Criterion |
+|---|---|
+| Vertical Velocity | $v_y > -5\ \mathrm{m/s}$ |
+| Horizontal Velocity | $\lvert v_x \rvert < 2\ \mathrm{m/s}$ |
+| Remaining Propellant | $m_{\mathrm{final}} > m_{\mathrm{dry}}$ |
+
+These criteria evaluate the terminal state of each simulation. They do not independently require a confirmed ground-contact event.
 
 ## Simulation Results
 
-### 1. Trajectory and Engine Activity Comparison
+The following results were obtained from a recorded batch of 100 Monte Carlo trials.
 
-![Trajectory Plot](/img/Trajectory_Comparison_and_Engine_Activity_Comparison.png)
+| Metric | Result |
+|---|---:|
+| Total Trials | 100 |
+| Trials Meeting Terminal Criteria | 100 |
+| Trials Not Meeting Terminal Criteria | 0 |
+| Terminal-Condition Pass Rate | 100% |
+| Average Remaining Propellant | 97.04 kg |
+| Maximum Remaining Propellant | 100.46 kg |
+| Minimum Remaining Propellant | 93.36 kg |
 
-The trajectory and engine-activity visualization compares selected simulated flights and their control histories. It helps examine orbital and descent paths, active engine phases, and the relationship between thrust-direction and throttle commands.
+These results apply to the modeled conditions and programmed terminal-state criteria. They do not establish physical landing reliability under real-world flight conditions.
 
-The model applies full throttle during launch and deorbit burns. During powered descent, it can use thrust direction for lateral corrections and throttle adjustments for vertical-speed control; it is not limited to full throttle throughout descent.
+### Trajectory and Engine Activity Comparison
 
-### 2. Remaining-Propellant Distribution
+![Trajectory and Engine Activity](img/Trajectory_Comparison_and_Engine_Activity_Comparison.png)
 
-![Histogram](/img/Fuel_Efficiency.png)
+Comparison of altitude and throttle histories for the trials with the highest and lowest remaining propellant among the passing runs.
 
-The remaining-propellant histogram illustrates variation across the simulated runs and provides a starting point for evaluating propellant margins. It does not, on its own, establish an optimal fuel load or validated safety margin.
+### Remaining Propellant Distribution
 
-### 3. Monte Carlo Landing Success Rate
+![Remaining Propellant Distribution](img/Fuel_Efficiency.png)
 
-![Landing Success Rate](img/Monte_Carlo_Landing_Success_Rate.png)
+Distribution of remaining propellant across the trials satisfying the programmed terminal-state criteria.
 
-The success-rate chart from the engineering portfolio summarizes the 100-trial Monte Carlo test batch: 100 trials met the programmed terminal-state criteria and 0 were classified as failures. These checks require vertical velocity greater than −5 m/s, absolute horizontal velocity below 2 m/s, and propellant remaining at the final state.
+### Monte Carlo Terminal-Condition Pass Rate
 
-This 100% simulated pass rate describes only the sampled test cases and defined criteria; it does not establish a 100% probability of safe physical touchdown or performance under untested disturbances. The chart above is reproduced from the engineering portfolio.
+![Monte Carlo Results](img/Monte_Carlo_Landing_Success_Rate.png)
 
-## Technical Details
+All 100 trials in the recorded simulation batch satisfied the programmed terminal-state criteria.
 
-| Component | Implementation |
-| --- | --- |
-| Language | Python 3 |
-| Libraries | NumPy, Matplotlib |
-| Motion model | Two-dimensional equations of motion with variable gravity, atmospheric drag, thrust, and changing mass |
-| Numerical integration | Forward Euler |
-| Integration timestep / control interval | 0.1 s / 10 Hz |
-| Nominal initial mass | 3,500 kg |
-| Dry mass | 100 kg |
-| Maximum thrust | 60,000 N |
-| Guidance | Keplerian orbital calculations and phase-dependent burn logic |
-| Descent control | Rule-based thrust-direction control and proportional vertical-velocity feedback |
-| Test batch | 100 Monte Carlo runs |
+## Repository Structure
+
+```text
+Monte-Carlo-Rocket-Sim/
+├── README.md
+├── LICENSE
+├── monte_carlo.ipynb
+└── img/
+    ├── Trajectory_Comparison_and_Engine_Activity_Comparison.png
+    ├── Fuel_Efficiency.png
+    └── Monte_Carlo_Landing_Success_Rate.png
+```
 
 ## How to Run
 
 ### 1. Requirements
 
 - Python 3.12 or later
-- Jupyter Notebook or JupyterLab
 - NumPy
 - Matplotlib
+- Jupyter Notebook or JupyterLab
 
-Install the required packages using:
+Install the required dependencies:
 
-`pip install numpy matplotlib notebook`
+```bash
+pip install numpy matplotlib notebook
+```
 
-### 2. Download the Repository
+### 2. Clone the Repository
 
-Clone the repository using Git:
+```bash
+git clone https://github.com/roy1k-ctrl/Monte-Carlo-Rocket-Sim.git
+cd Monte-Carlo-Rocket-Sim
+```
 
-`git clone https://github.com/roy1k-ctrl/Monte-Carlo-Rocket-Sim.git`
+### 3. Launch Jupyter Notebook
 
-Navigate to the project directory:
+```bash
+jupyter notebook
+```
 
-`cd Monte-Carlo-Rocket-Sim`
+Open `monte_carlo.ipynb` and run all cells.
 
-### 3. Run the Simulation
-
-Launch Jupyter Notebook:
-
-`jupyter notebook`
-
-Open `monte_carlo.ipynb` and select Run All Cells.
-
-When prompted, enter the following parameters:
+### 4. Enter Simulation Parameters
 
 | Parameter | Example Value |
-|---|---|
+|---|---:|
 | Maximum Mass | 3500 kg |
-| Minimum Mass (Dry Mass) | 100 kg |
+| Minimum Mass | 100 kg |
 | Maximum Thrust | 60000 N |
 
-The program will execute 100 Monte Carlo simulations with randomized initial conditions and simulated sensor noise.
+The notebook executes 100 Monte Carlo trials and generates trajectory, engine activity, remaining-propellant, and terminal-condition pass-rate visualizations.
 
-### 4. Review the Results
-
-After completing the simulations, the notebook displays:
-
-- Monte Carlo Summary: Success rate, average remaining propellant, and best/worst flight propellant values.
-- Trajectory and Engine Activity Comparison: Altitude profiles and throttle histories for selected flights.
-- Fuel Remaining Distribution: Histogram of remaining propellant across successful trials.
-- Landing Success Rate: Bar chart showing the number of successful and failed trials according to the programmed terminal-state criteria.
-
-**Note:** Results may vary between executions because the simulation uses random sampling without a fixed random seed. The reported success rate reflects the modeled conditions and programmed terminal-state criteria, not independently validated physical touchdown reliability.
+Results may vary between executions because the current implementation uses random sampling without a fixed random seed.
 
 ## Scope and Limitations
-This project is a simplified software simulation, intended to explore guidance, control, and repeatable test automation. Its present scope does not establish flight readiness or robustness to disturbances that were not modeled. In particular:
-* The Monte Carlo inputs cover initial horizontal velocity, mass perturbations, and vertical-velocity measurement noise—not an explicit random wind-shear model.
-* The integration method and planar dynamics are simplified approximations.
-* The programmed success checks should be supplemented with explicit touchdown detection and physical validation before making stronger landing-reliability claims.
 
-The next validation priorities are adding an unambiguous touchdown event, checking terminal conditions at touchdown, and expanding the disturbance model and test coverage.
+This project is an independent educational simulation intended to develop practical understanding of spacecraft dynamics, orbital mechanics, guidance and control, and numerical simulation.
+
+The current implementation has the following limitations:
+
+- Two-dimensional translational dynamics without explicit rotational dynamics.
+- Simplified gravitational and atmospheric models.
+- First-order forward-Euler numerical integration.
+- Rule-based guidance and proportional feedback rather than a complete PID controller or optimal control algorithm.
+- No explicit time-varying atmospheric disturbance model.
+- No dedicated navigation filter or state estimator.
+- Terminal-state classification without independently verified touchdown.
+- Simplified handling of propellant depletion.
+
+## Future Improvements
+
+- Implement explicit touchdown detection and touchdown-based success criteria.
+- Improve propellant depletion handling.
+- Introduce higher-order numerical integration.
+- Incorporate reproducible Monte Carlo sampling.
+- Expand atmospheric disturbance and sensor-noise models.
+- Explore more advanced guidance, control, and state-estimation algorithms.
+
+## License
+
+This project is distributed under the MIT License. See the LICENSE file for details.
