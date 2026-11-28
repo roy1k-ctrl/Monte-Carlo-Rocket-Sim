@@ -103,9 +103,9 @@ The following results were obtained from a recorded batch of 100 Monte Carlo tri
 | Trials Meeting Terminal Criteria | 100 |
 | Trials Not Meeting Terminal Criteria | 0 |
 | Terminal-Condition Pass Rate | 100% |
-| Average Remaining Propellant | 97.17 kg |
-| Maximum Remaining Propellant | 99.81 kg |
-| Minimum Remaining Propellant | 93.92 kg |
+| Average Remaining Propellant | 97.02 kg |
+| Maximum Remaining Propellant | 99.93 kg |
+| Minimum Remaining Propellant | 93.51 kg |
 
 These results apply to the modeled conditions and programmed terminal-state criteria. They do not establish physical landing reliability under real-world flight conditions.
 
@@ -135,11 +135,12 @@ All 100 trials in the recorded simulation batch satisfied the programmed termina
 Monte-Carlo-Rocket-Sim/
 ├── README.md
 ├── LICENSE
+├── .gitignore
 ├── monte_carlo.ipynb
 └── img/
-    ├── Trajectory_Comparison_and_Engine_Activity_Comparison.png
-    ├── Fuel_Efficiency.png
-    └── Monte_Carlo_Landing_Success_Rate.png
+    ├── Trajectory_and_Engine_Activity.png
+    ├── Remaining_Propellant_Distribution.png
+    └── Terminal_Condition_Pass_Rate.png
 ```
 
 ## How to Run
