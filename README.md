@@ -103,9 +103,9 @@ The following results were obtained from a recorded batch of 100 Monte Carlo tri
 | Trials Meeting Terminal Criteria | 100 |
 | Trials Not Meeting Terminal Criteria | 0 |
 | Terminal-Condition Pass Rate | 100% |
-| Average Remaining Propellant | 97.36 kg |
-| Maximum Remaining Propellant | 99.74 kg |
-| Minimum Remaining Propellant | 95.25 kg |
+| Average Remaining Propellant | 97.17 kg |
+| Maximum Remaining Propellant | 99.81 kg |
+| Minimum Remaining Propellant | 93.92 kg |
 
 These results apply to the modeled conditions and programmed terminal-state criteria. They do not establish physical landing reliability under real-world flight conditions.
 
