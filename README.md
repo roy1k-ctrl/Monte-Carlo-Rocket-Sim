@@ -112,19 +112,19 @@ Results may vary between executions because the simulation uses random sampling 
 
 ### Trajectory and Engine Activity Comparison
 
-![Trajectory and Engine Activity](img/Trajectory_Comparison_and_Engine_Activity_Comparison.png)
+![Trajectory and Engine Activity](img/Trajectory_and_Engine_Activity.png)
 
 Comparison of altitude and throttle histories for the trials with the highest and lowest remaining propellant among the passing runs.
 
 ### Remaining Propellant Distribution
 
-![Remaining Propellant Distribution](img/Fuel_Efficiency.png)
+![Remaining Propellant Distribution](img/Remaining_Propellant_Distribution.png)
 
 Distribution of remaining propellant across the trials satisfying the programmed terminal-state criteria.
 
 ### Monte Carlo Terminal-Condition Pass Rate
 
-![Monte Carlo Results](img/Monte_Carlo_Landing_Success_Rate.png)
+![Terminal Condition Pass Rate](img/Terminal_Condition_Pass_Rate.png)
 
 All 100 trials in the recorded simulation batch satisfied the programmed terminal-state criteria.
 
