@@ -1,4 +1,3 @@
-
 # Reusable Launch Vehicle GNC & Monte Carlo Simulation
 
 ## Project Overview
